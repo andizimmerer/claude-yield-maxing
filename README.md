@@ -13,6 +13,22 @@ resets. To Claude, that looks like a slow tool call.
 Keeping Claude supplied with work is up to you. yield-max only decides *when*
 work may run.
 
+## A simulated week
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/week-dark.png">
+  <img alt="Simulated week: without yield-max weekly usage reaches 100% on Friday morning; with yield-max it follows the even pace and reaches 100% at the weekly reset." src="docs/week-light.png">
+</picture>
+
+<sub>Simulation, not measured data. A long-running task starts Monday 09:00 and
+always has work. On its own it would fill a 5-hour window in 1.5 h and the whole
+week in about 30 h of running time. Your own interactive sessions (green bands)
+come and go on top and are not gated. Without yield-max the task runs into every
+5-hour limit and has used up the week by Friday morning, so your sessions from
+then on are blocked for about 10 hours in total. With yield-max the task pauses
+once each window has used its share, your sessions count against the same share,
+and the week ends at 100%.</sub>
+
 ## How the pacing works
 
 At the start of each 5-hour window the gate records the weekly utilization `u0`.
