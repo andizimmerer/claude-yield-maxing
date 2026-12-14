@@ -39,16 +39,50 @@ fails open and lets the call through.
 
 ## Setup
 
-Requires Python 3.10+ and no third-party packages.
+Requires Python 3.10+ and no third-party packages. Setup has two parts: the
+hook that Claude Code runs, and the `yield-max` command you use to switch it on.
 
-```sh
-bin/yield-max install      # adds the hook to ~/.claude/settings.json (with backup)
-bin/yield-max on           # enable for all projects
-bin/yield-max on --project ~/code/big-refactor   # or only for some projects
-bin/yield-max status       # current usage, window share and decision
+### 1. Install the hook (as a Claude Code plugin)
+
+This repo is its own plugin marketplace. In Claude Code:
+
+```
+/plugin install yield-max --marketplace andizimmerer/claude-yield-maxing
 ```
 
-`pip install -e .` puts `yield-max` on your PATH as well.
+Or from a shell (this also works with a local clone: pass its path instead of
+`andizimmerer/claude-yield-maxing`):
+
+```sh
+claude plugin marketplace add andizimmerer/claude-yield-maxing
+claude plugin install yield-max@yield-max
+```
+
+Restart running Claude Code sessions afterwards. Remove it with
+`claude plugin uninstall yield-max@yield-max`.
+
+Installing the plugin does nothing yet: the gate is off until you enable it.
+
+### 2. Install the CLI and enable the gate
+
+```sh
+pipx install git+https://github.com/andizimmerer/claude-yield-maxing
+# or: uv tool install git+https://github.com/andizimmerer/claude-yield-maxing
+# or, from a clone: bin/yield-max ...
+
+yield-max on                                  # enable for all projects
+yield-max on --project ~/code/big-refactor    # or only for some projects
+yield-max status                              # usage, window share and decision
+```
+
+The plugin and the CLI share their config through `~/.claude/yield-max/`, so you
+can install them independently.
+
+### Alternative: hook in settings.json, no plugin
+
+From a clone, `bin/yield-max install` writes the hook into
+`~/.claude/settings.json` (after a backup) and points it at the clone.
+`bin/yield-max uninstall` removes it. Use the plugin or this, not both.
 
 ## Commands
 
@@ -61,7 +95,7 @@ bin/yield-max status       # current usage, window share and decision
 | `config --five-hour-cap 95` | pause at this 5-hour utilization |
 | `config --exclude seven_day_oauth_apps` | ignore a weekly bucket |
 | `log` | recent pauses and resumes (`~/.claude/yield-max/gate.log`) |
-| `install` / `uninstall` | add or remove the hook |
+| `install` / `uninstall` | add or remove the hook in settings.json (only without the plugin) |
 
 Files: `~/.claude/yield-max/{config.json,state.json,gate.log}` (override with
 `YIELDMAX_HOME`).

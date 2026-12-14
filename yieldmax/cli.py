@@ -64,8 +64,9 @@ def cmd_on(args) -> int:
         cfg.projects = []
     cfg.save()
     print(f"gate ON for {', '.join(cfg.projects) or 'all projects'}")
-    if not _hook_installed(_load_settings()):
-        print("note: hook not installed yet, run `yield-max install`")
+    settings = _load_settings()
+    if not (_hook_installed(settings) or _plugin_enabled(settings)):
+        print("note: gate not installed yet: install the plugin or run `yield-max install`")
     return 0
 
 
@@ -115,6 +116,11 @@ def _hook_installed(settings: dict) -> bool:
     return any(_is_ours(e) for e in settings.get("hooks", {}).get("PreToolUse", []))
 
 
+def _plugin_enabled(settings: dict) -> bool:
+    plugins = settings.get("enabledPlugins") or {}
+    return any(k.split("@")[0] == "yield-max" and v for k, v in plugins.items())
+
+
 def _write_settings(settings: dict) -> None:
     path = _settings_path()
     if path.exists():
@@ -128,6 +134,9 @@ def cmd_install(args) -> int:
     settings = _load_settings()
     if _hook_installed(settings):
         print("hook already installed")
+        return 0
+    if _plugin_enabled(settings):
+        print("the yield-max plugin is enabled and already provides the hook")
         return 0
     pre = settings.setdefault("hooks", {}).setdefault("PreToolUse", [])
     pre.append({"matcher": "*", "hooks": [{

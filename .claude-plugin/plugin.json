@@ -1,0 +1,14 @@
+{
+  "name": "yield-max",
+  "version": "0.1.0",
+  "description": "Invisible pacing gate that spreads Claude subscription usage evenly across the week",
+  "author": {
+    "name": "andizimmerer"
+  },
+  "repository": "https://github.com/andizimmerer/claude-yield-maxing",
+  "network": {
+    "hosts": [
+      "api.anthropic.com"
+    ]
+  }
+}
